@@ -2,14 +2,20 @@ using System.ComponentModel;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+#if NETFULL
+using System.Data.SqlClient;
+#else
 using Microsoft.Data.SqlClient;
+#endif
 using SimpleAccess.Core;
 using SimpleAccess.SqlServer;
 using SimpleAccess.SqlServer.TestNetCore2.Entities;
 using Xunit;
+using System;
 
 namespace SimpleAccess.SqlServer.Test
 {
+    [Collection("Sequential")]
     public class SqlSpRepositoryAsyncTest
     {
         private ISqlSimpleAccess SimpleAccess { get; set; }
@@ -17,7 +23,7 @@ namespace SimpleAccess.SqlServer.Test
 
         public SqlSpRepositoryAsyncTest()
         {
-            SimpleAccess = new SqlSimpleAccess("Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;Persist Security Info=True;User ID=sa;Password=Test123;");
+            SimpleAccess = new SqlSimpleAccess("Data Source=.;Initial Catalog=SimpleAccessTest;Integrated Security=True;TrustServerCertificate=True;");
             SqlRepository = new SqlSpRepository(SimpleAccess);
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
@@ -28,7 +34,8 @@ namespace SimpleAccess.SqlServer.Test
             var person = new Person
             {
                 FullName = "Muhammad Abdul Rehman Khan",
-                Phone = "1112182123"
+                Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
             };
             var rowAffected = SqlRepository.InsertAsync<Person>(person).Result;
             //var rowAffected = SqlRepository.Insert<Person>(person);
@@ -45,22 +52,26 @@ namespace SimpleAccess.SqlServer.Test
                     new Person
                     {
                         FullName = "Muhammad Abdul Rehman Khan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Sharjeel",
-                        Phone = "0599065644"
+                        Phone = "0599065644",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Affan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Usman",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                 };
                 var rowAffected = SqlRepository.InsertAllAsync<Person>(transContext, people).Result;
@@ -180,6 +191,8 @@ namespace SimpleAccess.SqlServer.Test
 
                 var attachments = SqlRepository.FindAllAsync<Attachment>(transContext, c => c.IncidentId == 3).Result;
                 Assert.Equal(1, attachments.Count());
+
+                
 
                 SqlRepository.SimpleAccess.EndTransaction(transContext);
 

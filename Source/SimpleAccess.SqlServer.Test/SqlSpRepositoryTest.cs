@@ -3,22 +3,28 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+#if NETFULL
+using System.Data.SqlClient;
+#else
 using Microsoft.Data.SqlClient;
- using SimpleAccess.Core;
+#endif
+using SimpleAccess.Core;
 using SimpleAccess.SqlServer;
 using SimpleAccess.SqlServer.TestNetCore2.Entities;
 using Xunit;
+using System;
 
 namespace SimpleAccess.SqlServer.Test
 {
-     public class SqlSpRepositoryTest
+    [Collection("Sequential")]
+    public class SqlSpRepositoryTest
     {
         private ISqlSimpleAccess SimpleAccess { get; set; }
         private ISqlRepository SqlRepository { get; set; }
 
-         public SqlSpRepositoryTest( )
+        public SqlSpRepositoryTest()
         {
-            SimpleAccess = new SqlSimpleAccess("Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;Persist Security Info=True;User ID=sa;Password=Test123;");
+            SimpleAccess = new SqlSimpleAccess("Data Source=.;Initial Catalog=SimpleAccessTest;Integrated Security=True;TrustServerCertificate=True;");
             SqlRepository = new SqlSpRepository(SimpleAccess);
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
@@ -29,7 +35,8 @@ namespace SimpleAccess.SqlServer.Test
             var person = new Person
             {
                 FullName = "Muhammad Abdul Rehman Khan",
-                Phone = "1112182123"
+                Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
             };
             var rowAffected = SqlRepository.Insert<Person>(person);
 
@@ -42,7 +49,9 @@ namespace SimpleAccess.SqlServer.Test
             var person = new Person
             {
                 FullName = "Muhammad Abdul Rehman Khan",
-                Phone = "1112182123"
+                Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
+
             };
 
             var rowAffected = 0;
@@ -63,7 +72,14 @@ namespace SimpleAccess.SqlServer.Test
             {
                 Id = 0,
                 FullName = "Muhammad Abdul Rehman Khan",
-                Phone = "1112182123"
+                Phone = "1112182123",
+                Gender = 1,
+                Address = "Madina",
+                BasicSalary = 233449,
+                Transport = 21,
+                Alive = true,
+                DOB = DateTime.Now.AddYears(-20)
+
             };
             var rowAffected = SqlRepository.Insert<Person>(person);
 
@@ -77,7 +93,15 @@ namespace SimpleAccess.SqlServer.Test
             {
                 new SqlParameter("Id", (object)0){ Direction = ParameterDirection.InputOutput},
                 new SqlParameter( "FullName", "Muhammad Abdul Rehman Khan"),
-                new SqlParameter( "Phone" , "1112182123")
+                new SqlParameter( "Gender", 1),
+                new SqlParameter( "Phone" , "1112182123"),
+                new SqlParameter( "Address", "Madina"),
+                new SqlParameter( "BasicSalary", 145345),
+                new SqlParameter( "Transport", 43),
+                new SqlParameter( "Alive", true),
+                new SqlParameter( "DOB", DateTime.Now.AddYears(-20)),
+
+
             };
 
             var rowAffected = SqlRepository.Insert<Person>(person);
@@ -94,22 +118,26 @@ namespace SimpleAccess.SqlServer.Test
                     new Person
                     {
                         FullName = "Muhammad Abdul Rehman Khan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Sharjeel",
-                        Phone = "0599065644"
+                        Phone = "0599065644",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Affan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Usman",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
                     },
                 };
                 var rowAffected = SqlRepository.InsertAll<Person>(trasaction, people);
@@ -144,6 +172,20 @@ namespace SimpleAccess.SqlServer.Test
         }
 
         [Fact]
+        public void MultipleGetAllWithTransactionTest()
+        {
+            using (var trasaction = SqlRepository.SimpleAccess.BeginTransaction())
+            {
+
+                var categories = SqlRepository.GetAll<Category>(trasaction);
+                var people = SqlRepository.GetAll<Person>(trasaction);
+                Assert.Equal(3, categories.Count());
+                Assert.True(people.Any());
+
+            }
+
+        }
+        [Fact]
         public void GetDynamicPagedListTest()
         {
             var people = SqlRepository.GetDynamicPagedList<Person>(0, 2, "Id", false);
@@ -155,7 +197,7 @@ namespace SimpleAccess.SqlServer.Test
         [Fact]
         public void GetDynamicPagedListWithSelectTest()
         {
-            var people = SqlRepository.GetEntitiesPagedList<Person>(p => new {p.Id, p.FullName}, null , 0, 2, "Id", false);
+            var people = SqlRepository.GetEntitiesPagedList<Person>(p => new { p.Id, p.FullName }, null, 0, 2, "Id", false);
 
             Assert.Equal(2, people.Data.Count());
             Assert.Equal(3, people.TotalRows);

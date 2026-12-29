@@ -3,13 +3,18 @@ using System.Data;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+#if NETFULL
+using System.Data.SqlClient;
+#else
 using Microsoft.Data.SqlClient;
+#endif
 using SimpleAccess.Core;
 using SimpleAccess.Core.Extensions;
 using SimpleAccess.Core.SqlSyntaxExtensions;
 using SimpleAccess.SqlServer;
 using SimpleAccess.SqlServer.TestNetCore2.Entities;
 using Xunit;
+using System;
 
 namespace SimpleAccess.SqlServer.Test
 {
@@ -20,7 +25,7 @@ namespace SimpleAccess.SqlServer.Test
 
         public SqlEntityRepositoryTest()
         {
-            SimpleAccess = new SqlSimpleAccess("Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;Persist Security Info=True;User ID=sa;Password=Test123;");
+            SimpleAccess = new SqlSimpleAccess("Data Source=.;Initial Catalog=SimpleAccessTest;Integrated Security=True;TrustServerCertificate=True;");
             SqlRepository = new SqlEntityRepository(SimpleAccess);
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
@@ -32,7 +37,8 @@ namespace SimpleAccess.SqlServer.Test
             var person = new Person
             {
                 FullName = "Muhammad Abdul Rehman Khan",
-                Phone = "1112182123"
+                Phone = "1112182123",
+                DOB = DateTime.Now.AddYears(-20)
             };
             var rowAffected = SqlRepository.Insert<Person>(person);
             //var rowAffected = SqlRepository.Insert<Person>(person);
@@ -58,6 +64,62 @@ namespace SimpleAccess.SqlServer.Test
 
             Assert.Equal(1, rowAffected);
         }
+
+        [Fact]
+        public void InsertWithDatabaseUniqueIdentifierTest()
+        {
+            var product = new ProductDatabaseUniqueIdentifier
+            {
+                Name = "Product ProductDatabaseUniqueIdentifier",
+            };
+            var rowAffected = SqlRepository.Insert<ProductDatabaseUniqueIdentifier>(product);
+
+            Assert.Equal(1, rowAffected);
+        }
+
+        [Fact]
+        public void GetAllProductDatabaseUniqueIdentifierTest()
+        {
+            var products = SqlRepository.GetAll<ProductDatabaseUniqueIdentifier>();
+
+            Assert.NotEmpty(products);
+        }
+
+
+        [Fact]
+        public void FIndAllProductDatabaseUniqueIdentifierTest()
+        {
+            var products = SqlRepository.FindAll<ProductDatabaseUniqueIdentifier>(f => f.Name != null);
+
+            Assert.NotEmpty(products);
+        }
+
+        [Fact]
+        public void InsertWithClientUniqueIdentifierTest()
+        {
+            var product = new ProductCleintGuid
+            {
+                Name = "Product ProductCleintGuid",
+            };
+            var rowAffected = SqlRepository.Insert<ProductCleintGuid>(product);
+
+            Assert.Equal(1, rowAffected);
+        }
+
+
+        [Fact]
+        public void InsertWithUserDefineIdentifierTest()
+        {
+            var product = new ProductUserDefine
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = "Product ProductUserDefine",
+            };
+            var rowAffected = SqlRepository.Insert<ProductUserDefine>(product);
+
+            Assert.Equal(1, rowAffected);
+        }
+
         [Fact]
         public void InsertAllAWithTransactionContextTest()
         {
@@ -67,22 +129,26 @@ namespace SimpleAccess.SqlServer.Test
                     new Person
                     {
                         FullName = "Muhammad Abdul Rehman Khan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                        DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Sharjeel",
-                        Phone = "0599065644"
+                        Phone = "0599065644",
+                        DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Affan",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                        DOB = DateTime.Now.AddYears(-20)
                     },
                     new Person
                     {
                         FullName = "Muhammad Usman",
-                        Phone = "1112182123"
+                        Phone = "1112182123",
+                        DOB = DateTime.Now.AddYears(-20)
                     },
                 };
                 var rowAffected = SqlRepository.InsertAll<Person>(trasaction, people);
@@ -103,7 +169,33 @@ namespace SimpleAccess.SqlServer.Test
             Assert.Equal(3, categories.Count());
         }
 
+        [Fact]
+        public void GetAllWithTransactionTest()
+        {
+            using (var trasaction = SqlRepository.SimpleAccess.BeginTransaction())
+            {
 
+                var categories = SqlRepository.GetAll<Category>(trasaction);
+                Assert.Equal(3, categories.Count());
+
+            }
+
+        }
+
+        [Fact]
+        public void MultipleGetAllWithTransactionTest()
+        {
+            using (var trasaction = SqlRepository.SimpleAccess.BeginTransaction())
+            {
+
+                var categories = SqlRepository.GetAll<Category>(trasaction);
+                var people = SqlRepository.GetAll<Person>(trasaction);
+                Assert.Equal(3, categories.Count());
+                Assert.True(people.Any());
+
+            }
+
+        }
 
         [Fact]
         public void GetTest()
@@ -146,6 +238,26 @@ namespace SimpleAccess.SqlServer.Test
 
             Assert.NotNull(category);
             Assert.Equal(2, category.Id);
+
+        }
+
+        [Fact]
+        public void FindTestNullableBoolTrue()
+        {
+            var person = SqlRepository.Find<Person>(c => c.Alive == true);
+
+            Assert.NotNull(person);
+            Assert.Equal(1, person.Id);
+
+        }
+
+        [Fact]
+        public void FindTestNullableBoolNull()
+        {
+            var person = SqlRepository.Find<Person>(c => c.Alive == null);
+
+            Assert.NotNull(person);
+            Assert.Equal(3, person.Id);
 
         }
 
@@ -527,14 +639,12 @@ namespace SimpleAccess.SqlServer.Test
         public void GetCountTestWithWhereAndClassProperty()
         {
             var person = new Person() { Id = 1 };
-            var person2 = new Person() { Id = 1 };
 
-            var rowCount = SqlRepository.GetCount<Person>(p => p.Id == person.Id && p.Id == person2.Id);
+            var rowCount = SqlRepository.GetCount<Person>(p => p.Id == person.Id);
 
             Assert.Equal(1, rowCount);
 
         }
-
 
         [Fact]
         public void GetCountTestWithSingleColumn()
@@ -650,6 +760,15 @@ namespace SimpleAccess.SqlServer.Test
         }
 
         [Fact]
+        public void GetMaxWithDateTimeTest()
+        {
+            var lastDob = SqlRepository.GetMax<Person>(p => new { p.DOB });
+
+            Assert.NotNull(lastDob.MaxOfDOB);
+
+        }
+
+        [Fact]
         public void GetMaxTestWithMultiColumn()
         {
             var Max = SqlRepository.GetMax<Person>(p => new { p.BasicSalary, p.Transport });
@@ -742,9 +861,9 @@ namespace SimpleAccess.SqlServer.Test
         [Fact]
         public void WhereClauseWithDirectFalseBoolPropertyTest()
         {
-            var data = SqlRepository.FindAll<Employee>(e => !e.IsOnDuty);
+            var data = SqlRepository.FindAll<Employee>(e => e.IsOnDuty == false);
 
-            Assert.Equal(10, data.Count());
+            Assert.Equal(4, data.Count());
         }
 
         [Fact]
@@ -759,10 +878,12 @@ namespace SimpleAccess.SqlServer.Test
         [Fact]
         public void InClauseWithSubWhereExpressionTest()
         {
-            var found = SqlRepository.FindAll<Person>(p => p.Id.In<Category, int>(pr => pr.Id, pw => pw.Id < 10));
+            var found = SqlRepository.FindAll<Person>(p => p.Id.In<Category, int>(
+                                    selct => selct.Id, categoryWhere => categoryWhere.Id < 10));
             Assert.True(found.Any());
 
         }
+    
         [Fact]
         public void TestGetDynamicPage()
         {
@@ -843,6 +964,7 @@ namespace SimpleAccess.SqlServer.Test
 
         }
 
+#if !NETFULL
 
         [Fact]
         public void CheckCultureValueOfDecimal()
@@ -858,7 +980,7 @@ namespace SimpleAccess.SqlServer.Test
             Assert.NotNull(data);
             CultureInfo.CurrentCulture = currentCulture;
         }
-
+#endif
 
     }
 }

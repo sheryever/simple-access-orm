@@ -8,13 +8,14 @@ using Xunit;
 
 namespace SimpleAccess.SqlServer.Test
 {
-     public class SimpleAccessTest
+    [Collection("Sequential")]
+    public class SimpleAccessTest
     {
         private ISqlSimpleAccess SimpleAccess { get; set; }
  
         public SimpleAccessTest()
         {
-            SimpleAccess = new SqlSimpleAccess("Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;Persist Security Info=True;User ID=sa;Password=Test123;");
+            SimpleAccess = new SqlSimpleAccess("Data Source=.;Initial Catalog=SimpleAccessTest;Integrated Security=True;TrustServerCertificate=True;TrustServerCertificate=True;");
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
 

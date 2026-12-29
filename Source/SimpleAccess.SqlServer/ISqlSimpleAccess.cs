@@ -12,10 +12,14 @@ using System.Data.SqlClient;
 #if NETSTANDARD2_1
 using Microsoft.Data.SqlClient;
 #endif
+#if NET6_0_OR_GREATER 
+using Microsoft.Data.SqlClient;
+#endif
 using System.Dynamic;
 using System.Reflection;
 using SimpleAccess.Core;
 using SimpleAccess.Core.Logger;
+
 
 namespace SimpleAccess.SqlServer
 {
@@ -30,10 +34,8 @@ namespace SimpleAccess.SqlServer
     //        , IDisposable
     //    {
     public interface ISqlSimpleAccess :
-        ISimpleAccess<SqlConnection, SqlTransaction, SqlCommand, SqlParameter, SqlDataReader>
-#if !NET40
-        , ISimpleAccessAsync<SqlConnection, SqlTransaction, SqlCommand, SqlParameter, SqlDataReader, SqlTransactionAsyncContext>
-#endif
+        ISimpleAccess<SqlConnection, SqlTransaction, SqlCommand, SqlParameter, SqlDataReader, SqlTransactionAsyncContext>
+        //, ISimpleAccessAsync<SqlConnection, SqlTransaction, SqlCommand, SqlParameter, SqlDataReader, SqlTransactionAsyncContext>
         , IDisposable
     {
         /// <summary>
@@ -76,9 +78,16 @@ namespace SimpleAccess.SqlServer
         /// <returns> The dynamic SQL data. </returns>
         IList<dynamic> GetDynamicSqlData(SqlDataReader reader);
 
+        /// <summary> Gets a dynamic SQL data. </summary>
+        /// 
+        /// <param name="reader"> The reader. </param>
+        /// 
+        /// <returns> The dynamic SQL data. </returns>
+        Task<IList<dynamic>> GetDynamicSqlDataAsync(SqlDataReader reader);
+
         /// <summary> Build SqlParameter Array from dynamic object. </summary>
         ///  <param name="paramObject"> The dynamic object as parameters. </param>
         /// <returns> SqlParameter[] object and if paramObject is null then return null </returns>
-        SqlParameter[] BuildSqlParameters(object paramObject);
+        SqlParameter[] BuildDbParameters(object paramObject);
     }
 }

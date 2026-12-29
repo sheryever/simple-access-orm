@@ -8,13 +8,14 @@ using static Xunit.Assert;
 
 namespace SimpleAccess.SqlServer.Test
 {
+    [Collection("Sequential")]
     public class SimpleAccessAsyncTest
     {
         private static ISqlSimpleAccess SimpleAccess { get; set; }
 
         public SimpleAccessAsyncTest()
         {
-            SimpleAccess = new SqlSimpleAccess("Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;Persist Security Info=True;User ID=sa;Password=Test123;");
+            SimpleAccess = new SqlSimpleAccess("Data Source=.;Initial Catalog=SimpleAccessTest;Integrated Security=True;TrustServerCertificate=True;");
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
 
