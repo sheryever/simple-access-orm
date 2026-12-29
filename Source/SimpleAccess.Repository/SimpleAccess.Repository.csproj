@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="Current">
   <PropertyGroup>
     <TargetFrameworks>net452;netstandard2.0;netstandard2.1;net6.0</TargetFrameworks>
-    <Version>6.0.0-beta-6.0.0.1</Version>
+    <Version>6.0.0</Version>
     <Product>SimpleAccess ORM Repository</Product>
     <Description>Simple Access ORM provides database access in Ado.net methods naming pattern.
 Documentation of using SimpleAccess is available at https://simpleaccessorm.com
@@ -20,9 +20,16 @@ Documentation of using SimpleAccess is available at https://simpleaccessorm.com
     </UpgradeBackupLocation>
     <OldToolsVersion>2.0</OldToolsVersion>
     <PackageReleaseNotes>
+      Version 6.0.0 - first stable release of the 6.0 line.
+
+      Changes since 6.0.0-beta-6.0.0.1:
+      - PagedListParameters works with providers that have no output parameters (SQLite)
+
+      Included from the 6.0.0 betas:
+      - Support for net6.0 added
     </PackageReleaseNotes>
-    <AssemblyVersion>6.0.0.1</AssemblyVersion>
-    <FileVersion>6.0.0.1</FileVersion>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
 

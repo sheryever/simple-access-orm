@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFrameworks>net452;netstandard2.0;netstandard2.1;net6.0</TargetFrameworks>
-    <Version>6.0.0-beta-6.0.0.4</Version>
+    <Version>6.0.0</Version>
     <Product>SimpleAccess ORM Core</Product>
     <Description>The core and common interfaces and implementation of SimpleAccess ORM</Description>
     <Authors>Abu Ali Muhammad Sharjeel</Authors>
@@ -14,12 +14,22 @@
     <PackageTags>SimpleAccess, Database, ORM</PackageTags>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageReleaseNotes>
-      Changes:
-      - Support for net60 added
-      - Support for Unique Identifier added
+      Version 6.0.0 - first stable release of the 6.0 line.
+
+      Changes since 6.0.0-beta-6.0.0.4:
+      - Where expressions support a negated bool property, e.g. e =&gt; !e.IsActive
+
+      Included from the 6.0.0 betas:
+      - Support for net6.0 added
+      - Support for Unique Identifier generation added (client and database side)
+      - Public set removed from the ISimpleAccess DefaultSimpleAccessSettings property
+
+      Bug fixes
+      - Guid to String conversion failed while mapping a data reader to an object
+      - Column with &apos;)&apos; character in a sub query with In clause
     </PackageReleaseNotes>
-    <AssemblyVersion>6.0.0.4</AssemblyVersion>
-    <FileVersion>6.0.0.4</FileVersion>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
     
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

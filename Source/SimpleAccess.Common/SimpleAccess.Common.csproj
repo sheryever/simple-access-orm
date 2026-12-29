@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFrameworks>net452;netstandard2.1;netstandard2.0;net6.0</TargetFrameworks>
-    <Version>6.0.0-beta-6.0.0.2</Version>
+    <Version>6.0.0</Version>
     <Product>SimpleAccess ORM Common</Product>
     <Description>The common classes, interfaces and attributes of SimpleAccess</Description>
     <Authors>Abu Ali Muhammad Sharjeel</Authors>
@@ -14,13 +14,18 @@
     <PackageTags>SimpleAccess, Database, ORM</PackageTags>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageReleaseNotes>
-      Changes:
-      - Support for net60 added
-      - Support for Unique Identifier added
+      Version 6.0.0 - first stable release of the 6.0 line.
+
+      Changes since 6.0.0-beta-6.0.0.2:
+      - No code changes, released as stable
+
+      Included from the 6.0.0 betas:
+      - Support for net6.0 added
+      - Support for Unique Identifier generation added (client and database side)
     </PackageReleaseNotes>
-    <AssemblyVersion>6.0.0.2</AssemblyVersion>
-    <FileVersion>6.0.0.2</FileVersion>
-    
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
+
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
 

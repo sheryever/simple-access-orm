@@ -21,13 +21,26 @@ Documentation of using SimpleAccess is available at https://simpleaccessorm.com
     <OldToolsVersion>2.0</OldToolsVersion>
     <ProjectGuid>{D97DEB44-C9BD-4813-AE06-3119CE26214A}</ProjectGuid>
     <PackageReleaseNotes>
-      Changes:
-      - Support for net60 added
-      - Support for Unique Identifier added
+      Version 6.0.0 - first stable release of the 6.0 line.
 
-  </PackageReleaseNotes>
-    <AssemblyVersion>6.0.0.5</AssemblyVersion>
-    <FileVersion>6.0.0.5</FileVersion>
+      Changes since 6.0.0-beta-6.0.0.4:
+      - Microsoft.Data.SqlClient upgraded to 5.2.3 (netstandard2.1 and net6.0)
+      - System.Data.SqlClient upgraded to 4.9.1 (netstandard2.0)
+      - Note: Microsoft.Data.SqlClient 4.0 and later encrypts connections by default. Add
+        TrustServerCertificate=True or Encrypt=False to the connection string if the server
+        certificate is not trusted.
+
+      Included from the 6.0.0 betas:
+      - Support for net6.0 added
+      - Support for Unique Identifier added
+      - Public set removed from the DefaultSimpleAccessSettings property
+
+      Bug fixes
+      - get_SimpleLogger returns null reference
+      - Guid to String conversion failed
+    </PackageReleaseNotes>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

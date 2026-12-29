@@ -21,16 +21,29 @@ Documentation of using SimpleAccess is available at https://simpleaccessorm.com
     <OldToolsVersion>2.0</OldToolsVersion>
     <ProjectGuid>{2310647E-86E5-45E9-AAD0-54E3F6A5C23A}</ProjectGuid>
     <PackageReleaseNotes>
-      Changes:
-      - Support for net60 added
+      Version 6.0.0 - first stable release of the 6.0 line.
+
+      Changes since 6.0.0-beta-6.0.0.4:
+      - Microsoft.Data.SqlClient upgraded to 5.2.3 (netstandard2.1 and net6.0)
+      - System.Data.SqlClient upgraded to 4.9.1 (netstandard2.0)
+      - Where expressions support a negated bool property, e.g. e =&gt; !e.IsActive
+      - Single column selectors of the aggregate and IsExist extensions accept a property
+        that needs a conversion (e.g. an int? property with a long? overload)
+
+      Included from the 6.0.0 betas:
+      - Support for net6.0 added
       - Support for Unique Identifier added
       - Support for SubQuery with In Clause added
 
       Bug fixes
       - get_simpleLogger return null reference
+      - Guid to String conversion failed
+      - Where clause lambda expression produced a decimal number with &apos;,&apos; instead of &apos;.&apos; in other cultures
+      - GetAll was calling a stored procedure instead of a sql query
+      - Where expression did not support a nullable bool property
     </PackageReleaseNotes>
-    <AssemblyVersion>6.0.0.5</AssemblyVersion>
-    <FileVersion>6.0.0.5</FileVersion>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

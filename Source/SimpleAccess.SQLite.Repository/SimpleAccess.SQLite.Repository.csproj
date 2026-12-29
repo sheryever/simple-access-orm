@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="Current">
   <PropertyGroup>
     <TargetFrameworks>net452;netstandard2.0;netstandard2.1</TargetFrameworks>
-    <Version>5.0.0-beta-5.0.0.1</Version>
+    <Version>6.0.0</Version>
     <Product>SimpleAccess Sql Server ORM</Product>
     <Description>Simple Access ORM provides database access in Ado.net methods naming pattern.
 Documentation of using SimpleAccess is available at https://simpleaccessorm.com
@@ -21,44 +21,24 @@ Documentation of using SimpleAccess is available at https://simpleaccessorm.com
     <OldToolsVersion>2.0</OldToolsVersion>
     <ProjectGuid>{BF4A6898-F4EB-4817-8DFE-AE2B05FA51D3}</ProjectGuid>
     <PackageReleaseNotes>
-      Changes:
-      - SQLiteEntityRepository Implemented
-      - PrimaryKey attribute added to support Sequence object
-      - .Net Standard 2.0 and .Net Standard 2.1 with Microsoft.Data.SqlClient support added
-      - Aysnc support for Dotnet full framework 4.5 and .Net Standard 2.0 and later
-      - Repository Performance improvement
-      - GetPagedList extensions methods added
-      - Async GetPagedList extensions methods added
-      - RowNumber column added in Paging extensions using addRowNumber bool parameter
-      - Distinct and select support added to GetPagedList extensions
-      - SqlRepository is renamed to SqlSpRepository and SqlRepository is marked as Obsolete
-      - Data mapping performance improved
-      - IgnoreSelect, IgnoreInsert, IgnoreUpdate and NotMapped property attributes support implemente for Repositories
-      - Aggregate functions (Count, Sum, Min, Max and Avg) extensions added to SqlRepository extension methods
-      - GetAggregate and GetAggregateWithGroupBy functions extensions added to SqlRepository extension methods
-      - IsExist function extension added
-      - 20 more overloads added for GetCount extensions method
-      - IN Clause support added using Contains SqlSyntax extentions
-      - In Clause (Sub Query) support added to Where Expression SQLiteEntityRepository
-      - Transaction support added to IsExist extensions methods
-      - nuget package versioning changed
+      Version 6.0.0 - first release of the SQLite repository as its own package.
 
-      Bug fixes
-      - SQLiteEntityRepository Get, Find, FindAll methods fixed
-      - Insert is not working with Indentity column
-      - Sql Server Keywords cannot be used as table column
-      - ExecuteScalar do not support nullable types
-      - Where expression throw null exception when using != operator
-      - ConnectionString lost user credential bug fixed
-      - Error in executing in Where lambda expression
-      - Enum is not working with Where lambda expression
-      - RowNumber is not loading when using the s =&gt; new Entity { id } expression with GetEntityPagedList
-      - Issue #9: SqlRepository.FindAll is throwing NullReference exception if the lambda parameter is nullable property
-      - GetDynamicPagedList and GetDynamicPagedListAsync returning all properties name in lower case
-      - BuildWhereClause is returning coma in value of decimal instead of dot with different culture
+      Features:
+      - SQLiteEntityRepository with Get, GetAll, Find, FindAll, Insert, Update, Delete and SoftDelete
+      - Async versions of the repository methods
+      - Where clauses from lambda expressions, including IN clause, sub query and bool properties
+      - GetEntitiesPagedList and GetDynamicPagedList extensions (sync and async) using LIMIT/OFFSET,
+        with select, distinct and row number support
+      - IsExist extensions
+      - Aggregate extensions: Count, Sum, Min, Max, Average, GetAggregate and GetAggregateWithGroupBy
+      - IgnoreSelect, IgnoreInsert, IgnoreUpdate and NotMapped property attributes
+      - Identity value is loaded into the entity after Insert and InsertAsync
+
+      Notes:
+      - Sequences are not supported by SQLite
     </PackageReleaseNotes>
-    <AssemblyVersion>5.0.0.1</AssemblyVersion>
-    <FileVersion>5.0.0.1</FileVersion>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="Current">
   <PropertyGroup>
     <TargetFrameworks>net452;netstandard2.0;netstandard2.1</TargetFrameworks>
-    <Version>5.0.0-beta-5.0.0.2</Version>
+    <Version>6.0.0</Version>
     <Product>SimpleAccess SQLite ORM</Product>
     <Description>Simple Access ORM provides database access in Ado.net methods naming pattern.
 Documentation of using SimpleAccess is available at https://simpleaccessorm.com
@@ -21,13 +21,24 @@ Documentation of using SimpleAccess is available at https://simpleaccessorm.com
     <OldToolsVersion>2.0</OldToolsVersion>
     <ProjectGuid>{A6E013A9-45EF-47E1-8F73-0ACFA0A465AC}</ProjectGuid>
     <PackageReleaseNotes>
-      Changes:
-      - .Net Standard 2.0 and .Net Standard 2.1 with Microsoft.Data.SqlClient support added
-      - Aysnc support for Dotnet full framework 4.5 and .Net Standard 2.0 and later
+      Version 6.0.0 - first stable release on .NET Standard (previous: 5.0.0-beta-5.0.0.2).
 
+      Changes since 5.0.0-beta-5.0.0.2:
+      - Built on SimpleAccess.Core 6.0.0
+      - The repository is available as the separate package SimpleAccess.SQLite.Repository
+      - ExecuteScalar and ExecuteScalarAsync convert the result to the requested type,
+        including nullable types (SQLite returns integers as Int64 and reals as Double)
+
+      Included from the 5.0.0 betas:
+      - .Net Standard 2.0 and .Net Standard 2.1 support added
+      - Async support for .Net Framework 4.5.2 and .Net Standard 2.0 and later
+
+      Bug fixes
+      - get_SimpleLogger returns null reference
+      - ExecuteScalar failed with nullable types
     </PackageReleaseNotes>
-    <AssemblyVersion>5.0.0.2</AssemblyVersion>
-    <FileVersion>5.0.0.2</FileVersion>
+    <AssemblyVersion>6.0.1.0</AssemblyVersion>
+    <FileVersion>6.0.1.0</FileVersion>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
