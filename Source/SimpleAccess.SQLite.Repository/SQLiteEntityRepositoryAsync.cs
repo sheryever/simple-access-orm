@@ -269,8 +269,7 @@ namespace SimpleAccess.SQLite
             var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
 
             //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            var commandText = entityInfo.SqlBuilder.GetInsertStatement();
-
+            var commandText = GetInsertOnlyStatement(entityInfo.SqlBuilder.GetInsertStatement());
 
             return SimpleAccess.ExecuteNonQueryAsync(commandText, CommandType.Text, SQLiteParameters);
         }
@@ -287,7 +286,7 @@ namespace SimpleAccess.SQLite
             var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
 
             //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            var commandText = entityInfo.SqlBuilder.GetInsertStatement();
+            var commandText = GetInsertOnlyStatement(entityInfo.SqlBuilder.GetInsertStatement());
 
             return SimpleAccess.ExecuteNonQueryAsync(commandText, CommandType.Text, SimpleAccess.BuildDbParameters(paramObject));
         }
@@ -303,15 +302,76 @@ namespace SimpleAccess.SQLite
         {
 
             var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
-            var entityParameters = entityInfo.GetInsertParameters(entity);
 
             //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
             var commandText = entityInfo.SqlBuilder.GetInsertStatement();
 
-            var result = await SimpleAccess.ExecuteNonQueryAsync(commandText, CommandType.Text
+            if (commandText.IndexOf(InsertStatementSeparator) < 1)
+            {
+                var entityParameters = entityInfo.GetInsertParameters(entity);
+
+                var affectedRows = await SimpleAccess.ExecuteNonQueryAsync(commandText, CommandType.Text
+                    , entityParameters.DataParametersDictionary.Values.ToArray());
+
+                entityParameters.LoadOutParametersProperties(entity);
+
+                return affectedRows;
+            }
+
+            // The identity value is read with a second statement, so both must run on the same connection.
+            int result = 0;
+            using (var transactionContext = await SimpleAccess.BeginTransactionAsync())
+            {
+                try
+                {
+                    result = await InsertEntityAsync(transactionContext, entity);
+
+                    SimpleAccess.EndTransaction(transactionContext);
+                }
+                catch (Exception)
+                {
+                    SimpleAccess.EndTransaction(transactionContext, false);
+                    throw;
+                }
+            }
+
+            return result;
+        }
+
+        private const string InsertStatementSeparator = "||";
+
+        /// <summary> Returns only the INSERT part of an insert statement that also reads the new identity value. </summary>
+        private static string GetInsertOnlyStatement(string insertStatement)
+        {
+            return insertStatement.Split(new[] { InsertStatementSeparator }, StringSplitOptions.RemoveEmptyEntries)[0];
+        }
+
+        /// <summary> Inserts the entity in the given transaction and loads the generated identity value, if any. </summary>
+        private async Task<int> InsertEntityAsync<TEntity>(SQLiteTransactionAsyncContext transactionContext, TEntity entity)
+            where TEntity : class
+        {
+            var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
+            var entityParameters = entityInfo.GetInsertParameters(entity);
+
+            var queries = entityInfo.SqlBuilder.GetInsertStatement()
+                .Split(new[] { InsertStatementSeparator }, StringSplitOptions.RemoveEmptyEntries);
+
+            var result = await SimpleAccess.ExecuteNonQueryAsync(transactionContext, queries[0], CommandType.Text
                 , entityParameters.DataParametersDictionary.Values.ToArray());
 
-            entityParameters.LoadOutParametersProperties(entity);
+            if (queries.Length > 1)
+            {
+                var id = await SimpleAccess.ExecuteScalarAsync<object>(transactionContext, queries[1], CommandType.Text
+                    , new SQLiteParameter[0]);
+
+                var pkPropertyInfo = entityParameters.OutParametersDictionary.Keys.First();
+                var pkType = Nullable.GetUnderlyingType(pkPropertyInfo.PropertyType) ?? pkPropertyInfo.PropertyType;
+                pkPropertyInfo.SetValue(entity, Convert.ChangeType(id, pkType));
+            }
+            else
+            {
+                entityParameters.LoadOutParametersProperties(entity);
+            }
 
             return result;
         }
@@ -326,20 +386,7 @@ namespace SimpleAccess.SQLite
         public async Task<int> InsertAsync<TEntity>(SQLiteTransactionAsyncContext transactionContext, TEntity entity)
             where TEntity : class
         {
-            var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
-            var entityParameters = entityInfo.GetInsertParameters(entity);
-
-
-            //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            var commandText = entityInfo.SqlBuilder.GetInsertStatement();
-
-            var result = await SimpleAccess.ExecuteNonQueryAsync(transactionContext, commandText, CommandType.Text
-                , entityParameters.DataParametersDictionary.Values.ToArray());
-
-            entityParameters.LoadOutParametersProperties(entity);
-
-            return result;
-
+            return await InsertEntityAsync(transactionContext, entity);
         }
 
         /// <summary> Inserts the given SQL parameters. </summary>
@@ -358,18 +405,9 @@ namespace SimpleAccess.SQLite
             {
                 try
                 {
-                    var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
-                    //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-                    var commandText = entityInfo.SqlBuilder.GetInsertStatement();
-
                     foreach (var entity in entities)
                     {
-                        var entityParameters = entityInfo.GetInsertParameters(entity);
-
-                        result += await SimpleAccess.ExecuteNonQueryAsync(transactionContext, commandText, CommandType.Text
-                            , entityParameters.DataParametersDictionary.Values.ToArray());
-
-                        entityParameters.LoadOutParametersProperties(entity);
+                        result += await InsertEntityAsync(transactionContext, entity);
                     }
                     SimpleAccess.EndTransaction(transactionContext);
 
@@ -395,18 +433,10 @@ namespace SimpleAccess.SQLite
             where TEntity : class
         {
             int result = 0;
-            var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
-            //var commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            var commandText = entityInfo.SqlBuilder.GetInsertStatement();
 
             foreach (var entity in entities)
             {
-                var entityParameters = entityInfo.GetInsertParameters(entity);
-
-                result += await SimpleAccess.ExecuteNonQueryAsync(transactionContext, commandText, CommandType.Text
-                    , entityParameters.DataParametersDictionary.Values.ToArray());
-
-                entityParameters.LoadOutParametersProperties(entity);
+                result += await InsertEntityAsync(transactionContext, entity);
             }
             return result;
         }

@@ -98,6 +98,22 @@ namespace SimpleAccess.Repository
         private List<T> Parameters { get; set; }
         private T _totalRowsParam;
 
+        // Some providers (e.g. SQLite) have no output parameters and throw when the direction is set.
+        private static readonly bool SupportsOutputParameters = CheckOutputParametersSupport();
+
+        private static bool CheckOutputParametersSupport()
+        {
+            try
+            {
+                new T().Direction = ParameterDirection.Output;
+                return true;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
+        }
+
         public int StartRowIndex { get; set; }
         public int PageSize { get; set; }
 
@@ -115,9 +131,12 @@ namespace SimpleAccess.Repository
                 {
                     ParameterName = "@totalRows",
                     Value = 0,
-                    DbType = DbType.Int64,
-                    Direction = ParameterDirection.Output
+                    DbType = DbType.Int64
                 };
+                if (SupportsOutputParameters)
+                {
+                    _totalRowsParam.Direction = ParameterDirection.Output;
+                }
                 Parameters.Add(new T { ParameterName = "@startIndex", Value = StartRowIndex });
                 Parameters.Add(new T { ParameterName = "@pageSize", Value = PageSize });
                 Parameters.Add(_totalRowsParam);

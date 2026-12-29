@@ -139,6 +139,17 @@ namespace SimpleAccess.Core.Entity
                         queryOperator: "="
                     ));
                 }
+                else if (expression.Body.NodeType == ExpressionType.Not
+                    && ((UnaryExpression)expression.Body).Operand is MemberExpression)
+                {
+                    // e => !e.BoolProperty
+                    queryProperties.Add(new QueryParameter(
+                        linkingOperator: "",
+                        propertyName: ((MemberExpression)((UnaryExpression)expression.Body).Operand).Member.Name,
+                        propertyValue: false,
+                        queryOperator: "="
+                    ));
+                }
 
                 IDictionary<string, Object> expando = new ExpandoObject();
                 var builder = new StringBuilder();

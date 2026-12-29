@@ -20,6 +20,7 @@ namespace SimpleAccess.SQLite.Test
         public SQLiteEntityRepositoryAsyncTest()
         {
             SimpleAccess = new SQLiteSimpleAccess($@"Data Source={Environment.CurrentDirectory}\TempDb.db;Version=3;New=True;");
+            SQLiteRepository = new SQLiteEntityRepository(SimpleAccess);
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);
         }
 

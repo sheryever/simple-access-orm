@@ -13,6 +13,30 @@ namespace SimpleAccess.SQLite
 
     public static partial class SQLiteRepositoryExtensions
     {
+        // SQLite has no output parameters: the page is read with LIMIT/OFFSET and the total
+        // row count with a separate COUNT(*) query that uses the same where clause.
+        private static readonly string[] PagingOnlyParameterNames = { "@totalrows", "@startindex", "@pagesize" };
+
+        private static SQLiteParameter[] RemoveTotalRowsParameter(SQLiteParameter[] parameters)
+        {
+            return parameters.Where(p => p.ParameterName.ToLower() != "@totalrows").ToArray();
+        }
+
+        private static string CreatePagedListCountStatement<TEntity>(string whereClause)
+            where TEntity : class, new()
+        {
+            var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
+
+            return $"SELECT COUNT(*) FROM {entityInfo.DbObjectViewName} {whereClause};";
+        }
+
+        private static SQLiteParameter[] CreatePagedListCountParameters(SQLiteParameter[] parameters)
+        {
+            return parameters
+                .Where(p => !PagingOnlyParameterNames.Contains(p.ParameterName.ToLower()))
+                .Select(p => (SQLiteParameter)p.Clone())
+                .ToArray();
+        }
 
 #if !NET40
 
@@ -110,7 +134,7 @@ namespace SimpleAccess.SQLite
 
             commandText = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity)).SqlBuilder.GetGetPagedListStatement();
 
-            if (distinct) commandText = commandText.Replace("SELECT {{", "SELECT DISTINCT {{");
+            if (distinct) commandText = commandText.Replace("SELECT {", "SELECT DISTINCT {");
 
             //if (!string.IsNullOrEmpty(rowNumberOverColumn)) commandText = commandText.Replace("{columns}", $"{{columns}}, ROW_NUMBER() OVER (ORDER BY {rowNumberOverColumn}) AS RowNumber");
             if (addRowNumber)
@@ -163,24 +187,17 @@ namespace SimpleAccess.SQLite
             commandType = CommandType.Text;
             
 
-            var totalRowsParameter = SQLiteParameters.FirstOrDefault(p => p.ParameterName == "@totalRows");
-            if (totalRowsParameter == null)
-            {
-                totalRowsParameter = new SQLiteParameter("@totalRows", SqlDbType.BigInt)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                SQLiteParameters = SQLiteParameters.Concat(new[] { totalRowsParameter }).ToArray();
-            }
+            SQLiteParameters = RemoveTotalRowsParameter(SQLiteParameters);
+
+            var totalRows = await sqlRepository.SimpleAccess.ExecuteScalarAsync<long>(CreatePagedListCountStatement<TEntity>(finalWhereClause), CommandType.Text
+                , CreatePagedListCountParameters(SQLiteParameters));
 
             var result = await sqlRepository.SimpleAccess.ExecuteDynamicsAsync(commandText, commandType, parameters: SQLiteParameters);
 
             var pagedData = new PagedData<dynamic>
             {
                 Data = result,
-                TotalRows = (long)(totalRowsParameter.Value == DBNull.Value || totalRowsParameter.Value == null
-                    ? 0
-                    : totalRowsParameter.Value)
+                TotalRows = totalRows
             };
 
             return pagedData;
@@ -325,15 +342,10 @@ namespace SimpleAccess.SQLite
             commandType = CommandType.Text;
             
 
-            var totalRowsParameter = SQLiteParameters.FirstOrDefault(p => p.ParameterName == "@totalRows");
-            if (totalRowsParameter == null)
-            {
-                totalRowsParameter = new SQLiteParameter("@totalRows", SqlDbType.BigInt)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                SQLiteParameters = SQLiteParameters.Concat(new[] { totalRowsParameter }).ToArray();
-            }
+            SQLiteParameters = RemoveTotalRowsParameter(SQLiteParameters);
+
+            var totalRows = await sqlRepository.SimpleAccess.ExecuteScalarAsync<long>(CreatePagedListCountStatement<TEntity>(whereClause), CommandType.Text
+                , CreatePagedListCountParameters(SQLiteParameters));
 
             IEnumerable<TEntity> result = null;
 
@@ -350,9 +362,7 @@ namespace SimpleAccess.SQLite
             var pagedData = new PagedData<TEntity>
             {
                 Data = result,
-                TotalRows = (long)(totalRowsParameter.Value == DBNull.Value || totalRowsParameter.Value == null
-                    ? 0
-                    : totalRowsParameter.Value)
+                TotalRows = totalRows
             };
 
             return pagedData;
@@ -494,24 +504,17 @@ namespace SimpleAccess.SQLite
             commandType = CommandType.Text;
             
 
-            var totalRowsParameter = SQLiteParameters.FirstOrDefault(p => p.ParameterName == "@totalRows");
-            if (totalRowsParameter == null)
-            {
-                totalRowsParameter = new SQLiteParameter("@totalRows", SqlDbType.BigInt)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                SQLiteParameters = SQLiteParameters.Concat(new[] { totalRowsParameter }).ToArray();
-            }
+            SQLiteParameters = RemoveTotalRowsParameter(SQLiteParameters);
+
+            var totalRows = sqlRepository.SimpleAccess.ExecuteScalar<long>(CreatePagedListCountStatement<TEntity>(finalWhereClause), CommandType.Text
+                , CreatePagedListCountParameters(SQLiteParameters));
 
             var result = sqlRepository.SimpleAccess.ExecuteDynamics(commandText, commandType, parameters: SQLiteParameters);
 
             var pagedData = new PagedData<dynamic>
             {
                 Data = result,
-                TotalRows = (long)(totalRowsParameter.Value == DBNull.Value || totalRowsParameter.Value == null
-                    ? 0
-                    : totalRowsParameter.Value)
+                TotalRows = totalRows
             };
 
             return pagedData;
@@ -652,15 +655,10 @@ namespace SimpleAccess.SQLite
 
             commandType = CommandType.Text;
 
-            var totalRowsParameter = SQLiteParameters.FirstOrDefault(p => p.ParameterName == "@totalRows");
-            if (totalRowsParameter == null)
-            {
-                totalRowsParameter = new SQLiteParameter("@totalRows", SqlDbType.BigInt)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                SQLiteParameters = SQLiteParameters.Concat(new[] { totalRowsParameter }).ToArray();
-            }
+            SQLiteParameters = RemoveTotalRowsParameter(SQLiteParameters);
+
+            var totalRows = sqlRepository.SimpleAccess.ExecuteScalar<long>(CreatePagedListCountStatement<TEntity>(whereClause), CommandType.Text
+                , CreatePagedListCountParameters(SQLiteParameters));
 
             IEnumerable<TEntity> result = null;
 
@@ -677,9 +675,7 @@ namespace SimpleAccess.SQLite
             var pagedData = new PagedData<TEntity>
             {
                 Data = result,
-                TotalRows = (long)(totalRowsParameter.Value == DBNull.Value || totalRowsParameter.Value == null
-                    ? 0
-                    : totalRowsParameter.Value)
+                TotalRows = totalRows
             };
 
             return pagedData;

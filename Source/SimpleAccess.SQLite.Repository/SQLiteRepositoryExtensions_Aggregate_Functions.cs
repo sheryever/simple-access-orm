@@ -710,17 +710,17 @@ where TEntity : class, new()
             return GetAverage<TEntity, float?>(sqlRepository, selector);
         }
 
-    //    public static decimal GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal>> selector)
-    //where TEntity : class, new()
-    //    {
-    //        return GetAverage<TEntity, decimal>(sqlRepository, selector);
-    //    }
+        public static decimal GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal>> selector)
+            where TEntity : class, new()
+        {
+            return GetAverage<TEntity, decimal>(sqlRepository, selector);
+        }
 
-    //    public static decimal? GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal?>> selector)
-    //        where TEntity : class, new()
-    //    {
-    //        return GetAverage<TEntity, decimal?>(sqlRepository, selector);
-    //    }
+        public static decimal? GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal?>> selector)
+            where TEntity : class, new()
+        {
+            return GetAverage<TEntity, decimal?>(sqlRepository, selector);
+        }
 
         public static double GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, double>> selector)
     where TEntity : class, new()
@@ -778,17 +778,17 @@ where TEntity : class, new()
             return GetAverage<TEntity, float?>(sqlRepository, selector, where);
         }
 
-        //public static double GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal>> selector, Expression<Func<TEntity, bool>> where)
-        //    where TEntity : class, new()
-        //{
-        //    return GetAverage<TEntity, double>(sqlRepository, selector, where);
-        //}
+        public static decimal GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal>> selector, Expression<Func<TEntity, bool>> where)
+            where TEntity : class, new()
+        {
+            return GetAverage<TEntity, decimal>(sqlRepository, selector, where);
+        }
 
-        //public static decimal? GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal?>> selector, Expression<Func<TEntity, bool>> where)
-        //    where TEntity : class, new()
-        //{
-        //    return GetAverage<TEntity, decimal?>(sqlRepository, selector, where);
-        //}
+        public static decimal? GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, decimal?>> selector, Expression<Func<TEntity, bool>> where)
+            where TEntity : class, new()
+        {
+            return GetAverage<TEntity, decimal?>(sqlRepository, selector, where);
+        }
 
         public static double GetAverage<TEntity>(this ISQLiteRepository sqlRepository, Expression<Func<TEntity, double>> selector, Expression<Func<TEntity, bool>> where)
             where TEntity : class, new()

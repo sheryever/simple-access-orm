@@ -23,7 +23,7 @@ namespace SimpleAccess.SqlServer.Test
 
          public SqlEntityRepositoryAsyncTest()
         {
-            var connectionString = "Data Source=.\\SQLEXPRESS2017;Initial Catalog=SimpleAccessTest;MultipleActiveResultSets=True;Persist Security Info=True;User ID=sa;Password=Test123;TrustServerCertificate=True;";
+            var connectionString = "Data Source=.;Initial Catalog=SimpleAccessTest;MultipleActiveResultSets=True;Integrated Security=True;TrustServerCertificate=True;";
             SimpleAccess = new SqlSimpleAccess(connectionString);
             SqlRepository = new SqlEntityRepository(connectionString);
             SimpleAccess.ExecuteNonQuery(DbConfiguration.DbInitialScript);

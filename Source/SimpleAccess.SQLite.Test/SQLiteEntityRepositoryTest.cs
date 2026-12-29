@@ -438,7 +438,7 @@ namespace SimpleAccess.SQLite.Test
         public void GetEntitiesPagedListTestWithLike()
         {
             var people = SQLiteRepository.GetEntitiesPagedList<Person>(p => new { p.Id, p.FullName }
-            , "Where FullName like '%' + @fullName + '%'", 0, 2, "Id", new { fullName = "ah" }, true);
+            , "Where FullName like '%' || @fullName || '%'", 0, 2, "Id", new { fullName = "ah" }, true);
 
             Assert.Equal(1, people.Data.Count());
             Assert.Equal(1, people.TotalRows);
@@ -714,7 +714,7 @@ namespace SimpleAccess.SQLite.Test
         {
             var data = SQLiteRepository.FindAll<Employee>(e => !e.IsOnDuty);
 
-            Assert.Equal(10, data.Count());
+            Assert.Equal(4, data.Count());
         }
 
         [Fact]

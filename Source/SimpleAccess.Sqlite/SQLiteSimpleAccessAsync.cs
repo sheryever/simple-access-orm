@@ -249,7 +249,7 @@ namespace SimpleAccess.SQLite
 
                 var result = await dbCommand.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
 
-                return (T)Convert.ChangeType(result, typeof(T));
+                return ConvertScalarResult<T>(result);
             }
             catch (Exception ex)
             {
@@ -337,7 +337,7 @@ namespace SimpleAccess.SQLite
 
                 var result = await dbCommand.ExecuteScalarAsync(transactionContext.CancellationToken).ConfigureAwait(false);
 
-                return (T)Convert.ChangeType(result, typeof(T));
+                return ConvertScalarResult<T>(result);
             }
             catch (Exception ex)
             {

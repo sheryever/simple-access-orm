@@ -351,7 +351,8 @@ namespace SimpleAccess.SQLite
             var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
 
             //string commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            string commandText = entityInfo.SqlBuilder.GetInsertStatement();
+            // Only the INSERT part: the statement may also carry a query that reads the new identity value.
+            string commandText = entityInfo.SqlBuilder.GetInsertStatement().Split(new[] { "||" }, StringSplitOptions.RemoveEmptyEntries)[0];
 
             return SimpleAccess.ExecuteNonQuery(commandText, CommandType.Text, SQLiteParameters);
         }
@@ -368,7 +369,8 @@ namespace SimpleAccess.SQLite
             var entityInfo = SQLiteEntityRepositorySetting.GetEntityInfo(typeof(TEntity));
 
             //string commandText = string.Format("{0}_Insert", entityInfo.DbObjectName);
-            string commandText = entityInfo.SqlBuilder.GetInsertStatement();
+            // Only the INSERT part: the statement may also carry a query that reads the new identity value.
+            string commandText = entityInfo.SqlBuilder.GetInsertStatement().Split(new[] { "||" }, StringSplitOptions.RemoveEmptyEntries)[0];
 
             return SimpleAccess.ExecuteNonQuery(commandText, CommandType.Text, SimpleAccess.BuildDbParameters(paramObject));
         }

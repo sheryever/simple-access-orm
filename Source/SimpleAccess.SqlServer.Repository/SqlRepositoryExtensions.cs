@@ -325,7 +325,11 @@ where TEntity : class, new()
         private static string GetSingleSelectedProperty<TEntity, TReturn>(Expression<Func<TEntity, TReturn>> select)
             where TEntity : class, new()
         {
-            var expression = (MemberExpression)select.Body;
+            // A selector such as p => p.Transport (int?) passed to a long? overload is wrapped in a Convert node.
+            var body = select.Body;
+            while (body is UnaryExpression unaryExpression) body = unaryExpression.Operand;
+
+            var expression = (MemberExpression)body;
             string name = expression.Member.Name;
 
             return name;

@@ -76,14 +76,12 @@ namespace SimpleAccess.SQLite
 
         public override string GetGetPagedListStatement()
         {
-            var query = $@" SELECT @totalRows = COUNT(*) FROM {EntityInfo.DbObjectViewName}
-                                    {{whereClause}};
-
-                                SELECT {{columns}} FROM {EntityInfo.DbObjectViewName}
+            // SQLite has no output parameters, so the total row count is read with a separate
+            // COUNT(*) query by the paging extension methods.
+            var query = $@" SELECT {{columns}} FROM {EntityInfo.DbObjectViewName}
                                     {{whereClause}}
                                     ORDER BY {{sortExpression}}
-                                  OFFSET @startIndex ROWS 
-                                  FETCH NEXT @pageSize ROWS ONLY;
+                                  LIMIT @pageSize OFFSET @startIndex;
                                 ";
 
             return query;

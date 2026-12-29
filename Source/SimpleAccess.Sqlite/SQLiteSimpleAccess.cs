@@ -311,6 +311,28 @@ namespace SimpleAccess.SQLite
                 , SQLiteParameters);
         }
 
+        /// <summary> Converts a scalar result to the requested type. SQLite returns integers as Int64 and
+        /// reals as Double, so the value is converted to the requested (optionally nullable) type. </summary>
+        ///
+        /// <typeparam name="T"> The requested type. </typeparam>
+        /// <param name="result"> The value returned by ExecuteScalar. </param>
+        ///
+        /// <returns> The converted value, or default(T) when the result is null or DBNull. </returns>
+        internal static T ConvertScalarResult<T>(object result)
+        {
+            if (result == null || result == DBNull.Value) return default(T);
+
+            var targetType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+
+            if (targetType.IsInstanceOfType(result)) return (T)result;
+
+            if (targetType.IsEnum) return (T)Enum.ToObject(targetType, result);
+
+            if (targetType == typeof(Guid)) return (T)(object)new Guid(result.ToString());
+
+            return (T)Convert.ChangeType(result, targetType, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         /// <summary> Executes the command text, and returns the first column of the first row in the result set returned by the query. Additional columns or rows are ignored. </summary>
         /// 
         /// <exception cref="Exception"> Thrown when an exception error condition occurs. </exception>
@@ -330,9 +352,7 @@ namespace SimpleAccess.SQLite
                 dbCommand.Connection.Open();
                 var result = dbCommand.ExecuteScalar();
 
-                if (result == DBNull.Value) return default(T);
-
-                return (T)Convert.ChangeType(result, typeof(T));
+                return ConvertScalarResult<T>(result);
                 //if (typeof(T).Name.IndexOf("Nullable") > -1)
                     
 
@@ -420,7 +440,7 @@ namespace SimpleAccess.SQLite
                 dbCommand.Connection.OpenSafely();
                 var result = dbCommand.ExecuteScalar();
 
-                return (T)result;
+                return ConvertScalarResult<T>(result);
 
                 //return (T)Convert.ChangeType(result, typeof(T));
             }
